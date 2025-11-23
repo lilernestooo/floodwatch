@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body[hidden-admin] { display: none !important; }
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodWatch - Alert Management System</title>
+    <link rel="stylesheet" href="./css/design.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .message-box {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 2rem;
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            text-align: center;
+        }
+        .message-box-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        .message-box-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        .message-box-body {
+            font-size: 1rem;
+            color: #2f855a; /* This changes the text to green */
+            margin-bottom: 1.5rem;
+        }
+        .message-box-close {
+            padding: 0.5rem 1rem;
+            background-color: #4a5568;
+            color: white;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <img src="design/images/logo.png" alt="FloodGuard Logo" class="logo-image">
+                FloodGuard
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">🏠 Dashboard</a></li>
+                <li><a href="monitoring.html" class="nav-link">📊 Monitoring</a></li>
+                <li><a href="#" class="nav-link active">🔔 Alerts</a></li>
+                <li><a href="map.html" class="nav-link">📍 Map</a></li>
+                <li class="profile-dropdown-container">
+                    <a href="#" class="nav-link profile-link-toggle">
+                        <img src="design/images/profile.png" alt="Profile" class="nav-profile-photo">
+                        <i class="fas fa-chevron-down profile-chevron"></i>
+                    </a>
+                    <div class="profile-dropdown-menu">
+                        <div class="dropdown-header">
+                            <img src="design/images/profile.png" alt="Profile" class="dropdown-profile-photo">
+                            <span id="userDisplayName">Welcome <br> User</span>
+                        </div>
+                        <a href="/admin.html" id="admin-dashboard-link"><i class="fas fa-user-shield icon"></i>Admin Dashboard</a>
+                        <a href="profile.html"><i class="fas fa-user-edit icon"></i>Edit Profile</a>
+                        <a href="#"><i class="fas fa-cog icon"></i>Settings</a>
+                        <hr>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt icon"></i>Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="header-section">
+            <h1>🔔 Alert Management Center</h1>
+            <p>Real-time flood alerts, emergency notifications, and community warning system for Barangay Colgante</p>
+        </section>
+
+        <div class="alert-controls">
+            <h2>🚨 Emergency Alert Controls</h2>
+            <div style="margin-bottom:1.5rem;text-align:center;">
+                <label for="sensorSelect" style="font-weight:600;font-size:1.1rem;margin-right:0.5rem;">Select Sensor:</label>
+                <select id="sensorSelect" style="padding:0.5rem 1.2rem;border-radius:0.5rem;font-size:1rem;">
+                    <option value="all">All Sensors</option>
+                    <option value="sensor1">Sensor 1</option>
+                    <option value="sensor2">Sensor 2</option>
+                    <option value="sensor3">Sensor 3</option>
+                </select>
+            </div>
+            <div class="controls-grid">
+                <div class="control-card">
+                    <div class="control-icon">🚨</div>
+                    <div class="control-title">Emergency Flood Alert</div>
+                    <div class="control-subtitle">Broadcast critical evacuation warning</div>
+                    <button class="control-btn emergency" id="btnEmergencyAlert">SEND EMERGENCY ALERT</button>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-icon">⚠️</div>
+                    <div class="control-title">Flood Warning</div>
+                    <div class="control-subtitle">Issue general flood warning</div>
+                    <button class="control-btn warning" id="btnWarningAlert">SEND WARNING</button>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-icon">📢</div>
+                    <div class="control-title">Community Notice</div>
+                    <div class="control-subtitle">Send informational update</div>
+                    <button class="control-btn" id="btnInfoAlert">SEND NOTICE</button>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-icon">🔕</div>
+                    <div class="control-title">All Clear Signal</div>
+                    <div class="control-subtitle">Cancel active alerts</div>
+                    <button class="control-btn" id="btnAllClear">ALL CLEAR</button>
+                </div>
+            </div>
+                <div id="globalNotification" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.85);z-index:99999;align-items:center;justify-content:center;">
+                    <div style="background:white;padding:2rem 2.5rem;border-radius:1rem;box-shadow:0 8px 32px rgba(0,0,0,0.18);max-width:90vw;text-align:center;position:relative;">
+                        <div id="notificationTitle" style="font-size:1.5rem;font-weight:bold;margin-bottom:1rem;"></div>
+                        <div id="notificationSensor" style="font-size:1rem;color:#2563eb;margin-bottom:0.7rem;"></div>
+                        <div id="notificationMessage" style="font-size:1.1rem;margin-bottom:2rem;"></div>
+                        <button id="btnUnderstood" style="padding:0.7rem 2rem;background:#2563eb;color:white;border:none;border-radius:0.5rem;font-size:1rem;cursor:pointer;">Understood</button>
+                    </div>
+            <!-- Removed duplicate script block to fix redeclaration errors. All logic is handled in the main <script type="module"> at the bottom of the file. -->
+            </script>
+        </div>
+            <!--
+        <div class="emergency-status">
+            <h2>🚨 Emergency Response Status</h2>
+            <div class="carousel-container">
+                <div class="status-grid" id="statusCarousel">
+                    <div class="status-card active">
+                        <div class="status-icon">🚓</div>
+                        <div class="status-title">Police Units</div>
+                        <div class="status-subtitle">3 units active</div>
+                    </div>
+
+                    <div class="status-card active">
+                        <div class="status-icon">🚑</div>
+                        <div class="status-title">Medical Teams</div>
+                        <div class="status-subtitle">2 teams ready</div>
+                    </div>
+
+                    <div class="status-card active">
+                        <div class="status-icon">🚒</div>
+                        <div class="status-title">Fire Department</div>
+                        <div class="status-subtitle">1 truck deployed</div>
+                    </div>
+
+                    <div class="status-card standby">
+                        <div class="status-icon">⛑️</div>
+                        <div class="status-title">Rescue Teams</div>
+                        <div class="status-subtitle">On standby</div>
+                    </div>
+
+                    <div class="status-card active">
+                        <div class="status-icon">📡</div>
+                        <div class="status-title">Communication</div>
+                        <div class="status-subtitle">All systems go</div>
+                    </div>
+
+                    <div class="status-card active">
+                        <div class="status-icon">🏥</div>
+                        <div class="status-title">Evacuation Centers</div>
+                        <div class="status-subtitle">3 centers ready</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            -->
+        <div class="alert-history">
+            <h2>📋 Alert Notification</h2>
+            <div class="alert-filters">
+                <button class="filter-btn active" data-type="all">All Alerts</button>
+                <button class="filter-btn" data-type="critical">Critical</button>
+                <button class="filter-btn" data-type="warning">Warning</button>
+                <button class="filter-btn" data-type="info">Information</button>
+                <button class="filter-btn" data-type="active">Active Only</button>
+            </div>
+            <div class="alert-list" id="alertList"></div>
+            <script>
+            // Example alert data (replace with Firebase fetch if needed)
+            const alertsData = [
+                { id: 1, type: 'critical', title: 'FLOOD EMERGENCY', message: 'Evacuate immediately!', time: '2025-10-03 15:30', status: 'active', location: 'Sitio Riverside' },
+                { id: 2, type: 'warning', title: 'FLOOD WARNING', message: 'Prepare for possible evacuation.', time: '2025-10-03 14:15', status: 'active', location: 'Main River Channel' },
+                { id: 3, type: 'info', title: 'Weather Advisory', message: 'Heavy rainfall expected.', time: '2025-10-03 13:00', status: 'active', location: 'Barangay Colgante' },
+                { id: 4, type: 'critical', title: 'FLOOD EMERGENCY', message: 'Water levels critical.', time: '2025-09-30 10:00', status: 'inactive', location: 'Sitio Riverside' },
+            ];
+
+            function renderAlerts(filterType = 'all') {
+                const alertList = document.getElementById('alertList');
+                if (!alertList) return;
+                let filtered = alertsData;
+                if (filterType === 'active') {
+                    filtered = alertsData.filter(a => a.status === 'active');
+                } else if (filterType !== 'all') {
+                    filtered = alertsData.filter(a => a.type === filterType);
+                }
+                if (filtered.length === 0) {
+                    alertList.innerHTML = '<div class="no-alerts">No alerts found.</div>';
+                    return;
+                }
+                alertList.innerHTML = filtered.map(alert => `
+                    <div class="alert-item alert-${alert.type}">
+                        <div class="alert-title">${alert.title}</div>
+                        <div class="alert-meta">
+                            <span class="alert-type">${alert.type.toUpperCase()}</span> |
+                            <span class="alert-time">${alert.time}</span> |
+                            <span class="alert-location">${alert.location}</span>
+                        </div>
+                        <div class="alert-message">${alert.message}</div>
+                        <div class="alert-status">Status: <span class="${alert.status}">${alert.status}</span></div>
+                    </div>
+                `).join('');
+            }
+
+            // Filter button logic
+            document.querySelectorAll('.alert-filters .filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.alert-filters .filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    renderAlerts(this.getAttribute('data-type'));
+                });
+            });
+
+            // Initial render
+            renderAlerts('all');
+            </script>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🌊 FloodWatch</h3>
+                    <p>Protecting Barangay's through advanced flood monitoring and early warning systems. Your safety is our mission.</p>
+                    <p><strong>📍 Location:</strong> Barangay Sulipan, Barangay Paligui, Barangay San Vicente</p>
+                    <p><strong>📞 Emergency:</strong> 911</p>
+                </div>
+
+                <!--<div class="footer-section">
+                    <h3>🔗 Quick Links</h3>
+                    <ul>
+                        <li><a href="#">Dashboard</a></li>
+                        <li><a href="#">Flood Monitoring</a></li>
+                        <li><a href="#">Weather Updates</a></li>
+                        <li><a href="#">Emergency Contacts</a></li>
+                        <li><a href="#">Safety Guidelines</a></li>
+                    </ul>
+                </div> 
+                    -->
+                <div class="footer-section">
+                    <h3>📞 Contact Information</h3>
+                    <ul>
+                        <li>📧 MDRRMO APALIT</li>
+                        <li>📱 0998-180-9077</li>
+                        <li>📍 Municipal Hall Compound, Gonzales Ave., San Juan, Apalit, Pampanga </li>
+                        <li>📧PAMPANGA PROVINCIAL DISASTER RISK REDUCTION AND MANAGEMENT OFFICE</li>
+                        <li>📱(045) 435-3211, (045) 455-0278</li>
+                        <li>📍 Capitol Compound, Brgy. Santo Niño and PEO Compound, Brgy, Sindalan, City of San Fernando Pampanga</li>
+                        <li>⏰ 24/7 Monitoring</li>
+                        <li>🚨 Emergency Hotline: 911</li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>🛡️ Community Safety</h3>
+                    <p>FloodWatch ensures the safety and security of certain barangay's in Apalit Pampanga</p>
+                    <ul>
+                        <li>✓ 24/7 Water Level Monitoring</li>
+                       <!-- <li>✓ Weather Pattern Analysis</li>-->
+                       <!--<li>✓ Emergency Response Coordination</li>-->
+                        <li>✓ Community Alert Systems</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 FloodWatch - Barangay Protection System. All rights reserved. | Keeping our community safe, one alert at a time. 🌊💙</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Message Box UI -->
+    <div class="message-box-overlay" onclick="closeMessageBox()"></div>
+    <div class="message-box">
+        <div class="message-box-title" id="message-box-title"></div>
+        <div class="message-box-body" id="message-box-body"></div>
+        <button class="message-box-close" onclick="closeMessageBox()">Close</button>
+    </div>
+
+    <!-- Firebase Authentication & Admin Check -->
+    <script type="module">
+        // Hide page until admin check passes
+        document.body.style.display = 'none';
+        import { getAuth, onAuthStateChanged, getIdTokenResult } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+        import { app } from "/js/firebase-config.js";
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = '/auth/auth.html';
+                return;
+            }
+            const idTokenResult = await getIdTokenResult(user);
+            if (!idTokenResult.claims.admin) {
+                alert("Access Denied: You need administrator privileges to access the Alert Management System.");
+                window.location.href = '/index.html';
+            } else {
+                document.body.style.display = '';
+            }
+        });
+        // Immediate admin check and redirect before any page logic
+        import { getAuth, onAuthStateChanged, getIdTokenResult } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+        import { app } from "/js/firebase-config.js";
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = '/auth/auth.html';
+                return;
+            }
+            const idTokenResult = await getIdTokenResult(user);
+            if (!idTokenResult.claims.admin) {
+                alert("Access Denied: You need administrator privileges to access the Alert Management System.");
+                window.location.href = '/index.html';
+            }
+        });
+        // Redirect non-admins away from alert.html
+        import { getAuth, onAuthStateChanged, getIdTokenResult } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                getIdTokenResult(user).then(idTokenResult => {
+                    if (!idTokenResult.claims.admin) {
+                        alert("Access Denied: You need administrator privileges to access the Alert Management System.");
+                        window.location.href = '/index.html';
+                    }
+                });
+            } else {
+                // Not logged in: redirect to login
+                window.location.href = '/auth/auth.html';
+            }
+        });
+        import { getAuth, onAuthStateChanged, signOut, getIdTokenResult } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+        import { app } from "/js/firebase-config.js";
+
+        // Declare db, globalAlertRef, and auth only once
+        const db = getDatabase(app);
+        const globalAlertRef = ref(db, 'globalAlert');
+        const auth = getAuth(app);
+
+        // Redirect non-admins away from alert.html and show/hide body for admins
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                getIdTokenResult(user).then(idTokenResult => {
+                    if (!idTokenResult.claims.admin) {
+                        alert("Access Denied: You need administrator privileges to access the Alert Management System.");
+                        window.location.href = '/index.html';
+                    } else {
+                        document.body.removeAttribute('hidden-admin');
+                    }
+                });
+            } else {
+                // Not logged in: redirect to login
+                window.location.href = '/auth/auth.html';
+            }
+        });
+        // Hide body by default until admin check passes
+        document.body.setAttribute('hidden-admin', '');
+
+        // Always run the global alert listener for all users
+        onValue(globalAlertRef, (snapshot) => {
+            const alert = snapshot.val();
+            if (alert && alert.active) {
+                document.getElementById('notificationTitle').textContent = alert.title;
+                document.getElementById('notificationMessage').textContent = alert.message;
+                document.getElementById('notificationSensor').textContent = alert.sensor === 'all' ? 'Applies to: All Sensors' : `Applies to: ${alert.sensor.charAt(0).toUpperCase() + alert.sensor.slice(1)}`;
+                document.getElementById('globalNotification').style.display = 'flex';
+            }
+        });
+
+        // Function to handle user logout
+        window.logout = function() {
+            if (confirm("Are you sure you want to logout?")) {
+                signOut(auth).then(() => {
+                    window.location.href = '/auth/auth.html';
+                }).catch((error) => {
+                    console.error('Logout Error:', error);
+                });
+            }
+        }
+
+        // Profile dropdown functionality
+        const profileToggle = document.querySelector('.profile-link-toggle');
+        const dropdownMenu = document.querySelector('.profile-dropdown-menu');
+        if (profileToggle && dropdownMenu) {
+            profileToggle.addEventListener('click', (e) => {
+                e.preventDefault();
+                dropdownMenu.style.display = dropdownMenu.style.display === 'block' ? 'none' : 'block';
+            });
+            document.addEventListener('click', (e) => {
+                if (!profileToggle.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                    dropdownMenu.style.display = 'none';
+                }
+            });
+        }
+
+        // Only allow admins to send alerts
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                getIdTokenResult(user).then(idTokenResult => {
+                    if (idTokenResult.claims.admin) {
+                        // Enable alert buttons for admin
+                        document.getElementById('btnEmergencyAlert').disabled = false;
+                        document.getElementById('btnWarningAlert').disabled = false;
+                        document.getElementById('btnInfoAlert').disabled = false;
+                        document.getElementById('btnAllClear').disabled = false;
+                        // Admin: send alert to all users
+                        function sendGlobalAlert(title, message) {
+                            const sensor = document.getElementById('sensorSelect').value;
+                            set(globalAlertRef, {
+                                title,
+                                message,
+                                sensor,
+                                active: true,
+                                timestamp: Date.now()
+                            });
+                        }
+                        document.getElementById('btnEmergencyAlert').onclick = function() {
+                            sendGlobalAlert('🚨 Emergency Flood Alert', 'Critical evacuation warning! All users must evacuate immediately.');
+                        };
+                        document.getElementById('btnWarningAlert').onclick = function() {
+                            sendGlobalAlert('⚠️ Flood Warning', 'General flood warning issued. Please prepare for possible evacuation.');
+                        };
+                        document.getElementById('btnInfoAlert').onclick = function() {
+                            sendGlobalAlert('📢 Community Notice', 'Informational update: Stay tuned for further instructions.');
+                        };
+                        document.getElementById('btnAllClear').onclick = function() {
+                            sendGlobalAlert('🔕 All Clear', 'All active alerts have been cancelled. Situation is now safe.');
+                        };
+                    } else {
+                        // Non-admins cannot send alerts
+                        document.getElementById('btnEmergencyAlert').disabled = true;
+                        document.getElementById('btnWarningAlert').disabled = true;
+                        document.getElementById('btnInfoAlert').disabled = true;
+                        document.getElementById('btnAllClear').disabled = true;
+                    }
+                });
+            } else {
+                // Not logged in: disable alert buttons
+                document.getElementById('btnEmergencyAlert').disabled = true;
+                document.getElementById('btnWarningAlert').disabled = true;
+                document.getElementById('btnInfoAlert').disabled = true;
+                document.getElementById('btnAllClear').disabled = true;
+            }
+        });
+
+        // Dismiss popup for all users
+        document.getElementById('btnUnderstood').onclick = function() {
+            document.getElementById('globalNotification').style.display = 'none';
+            set(globalAlertRef, { active: false });
+        };
+    </script>
+    
+    <script src="./js/alert.js"></script>
+</body>
+</html>

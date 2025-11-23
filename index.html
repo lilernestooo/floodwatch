@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodWatch</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+    /* pare tin ya problema footer ni */
+    .footer {
+    background: rgba(30, 58, 138, 0.95);
+    backdrop-filter: blur(20px);
+    color: white;
+    padding: 60px 0 40px;
+    margin-top: 80px;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    min-height: 400px;
+}
+
+.footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1) 2px, transparent 2px),
+        radial-gradient(circle at 70% 70%, rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 150px 150px, 100px 100px;
+    animation: float 25s infinite linear;
+    pointer-events: none;
+}
+
+.footer-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 60px;
+    margin-bottom: 40px;
+    width: 100%;
+}
+
+.footer-section {
+    padding: 20px;
+    min-height: 200px;
+}
+
+.footer-section h3 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 25px;
+    color: #93c5fd;
+}
+
+.footer-section p, .footer-section li {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.8;
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.footer-section ul {
+    list-style: none;
+}
+
+.footer-section a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-section a:hover {
+    color: #93c5fd;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    padding-top: 30px;
+    padding-bottom: 20px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1rem;
+    margin-top: 20px;
+}
+
+/* Responsive footer adjustments */
+@media (max-width: 768px) {
+    .footer {
+        padding: 40px 0 30px;
+        min-height: 300px;
+    }
+    
+    .footer-container {
+        padding: 0 20px;
+    }
+    
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .footer-section {
+        padding: 15px;
+        min-height: 150px;
+    }
+    
+    .footer-section h3 {
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+    }
+    
+    .footer-section p, .footer-section li {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin-bottom: 10px;
+    }
+    }
+    
+    /* User barangay preference indicators */
+    .sensor-row.user-primary {
+        border-left: 4px solid #3b82f6;
+        background: linear-gradient(90deg, rgba(59, 130, 246, 0.05), transparent);
+    }
+    
+    .sensor-row.user-additional {
+        border-left: 4px solid #10b981;
+        background: linear-gradient(90deg, rgba(16, 185, 129, 0.05), transparent);
+    }
+    
+    .sensor-row.user-primary::before {
+        content: "📍";
+        position: absolute;
+        left: -2px;
+        top: 10px;
+        font-size: 12px;
+    }
+    
+    .sensor-row.user-additional::before {
+        content: "📌";
+        position: absolute;
+        left: -2px;
+        top: 10px;
+        font-size: 12px;
+    }
+    
+    .sensor-row {
+        position: relative;
+    }
+
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <div class="nav-logo">
+                <img src="/design/images/floodwatchlogo.png" alt="FloodGuard Logo" class="logo-image">
+                <span class="logo-text">FloodWatch</span>
+            </div>
+    
+            <!-- Hamburger Menu (Mobile) -->
+            <div class="hamburger" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+    
+            <!-- Nav Menu -->
+            <ul class="nav-menu" id="navMenu">
+                <li class="profile-dropdown-container">
+                    <a href="#" class="nav-link profile-link-toggle">
+                        <img src="/design/images/profile.png" alt="Profile" class="nav-profile-photo">
+                        <i class="fas fa-chevron-down profile-chevron"></i>
+                    </a>
+                    <div class="profile-dropdown-menu">
+                        <div class="dropdown-header">
+                            <img src="/design/images/profile.png" alt="Profile" class="dropdown-profile-photo">
+                            <span id="userDisplayName">Welcome <br> User</span>
+                        </div>
+                            <a href="/index.html"><i class="fas fa-home icon"></i>Dashboard</a>
+                            <a href="/admin.html" id="admin-dashboard-link" style="display: none;"><i class="fas fa-user-shield icon"></i>Admin Dashboard</a>
+                            <a href="/feedback.html" id="feedback-admin-link" style="display: none;"><i class="fas fa-comments icon"></i>View Feedback</a>
+                            <a href="/logs.html" id="logs-link" style="display: none;"><i class="fas fa-file-alt icon"></i>System Logs</a>
+                           <!-- <a href="/alert.html" id="alerts-link" style="display: none;"><i class="fas fa-bell icon"></i>Alerts</a>-->
+                            <a href="/map.html"><i class="fas fa-map icon"></i>Map</a>
+                            <a href="/monitoring.html"><i class="fas fa-chart-line icon"></i>Monitoring</a>
+                        <a href="/profile.html"><i class="fas fa-user-edit icon"></i>Edit Profile</a>
+                        <!--<a href="#"><i class="fas fa-cog icon"></i>Settings</a>
+                        <a href="#"><i class="fas fa-user-circle icon"></i>Manage Account</a> -->
+                        <hr>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt icon"></i>Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    
+    <main class="main-content">
+        <section class="hero-section">
+            <div class="hero-carousel">
+                <div class="carousel-container">
+                    <div class="carousel-slides">
+                        <div class="carousel-slide">
+                            <img src="/design/images/pampangriv.jpeg" alt="Flood monitoring station">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="/design/images/flood1.jpeg" alt="River monitoring">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="/design/images/flood2.jpeg" alt="Emergency flood response">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="/design/images/flood3.jpeg" alt="River flood monitoring">
+                        </div>
+                        <div class="carousel-slide">
+                            <img src="/design/images/flood5.jpeg" alt="Flood early warning system">
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-overlay"></div>
+            </div>
+
+            <div class="hero-content">
+                <h1 class="hero-title">Welcome to FloodWatch</h1>
+                <p class="hero-subtitle">Advanced Flood Monitoring & Protection System</p>
+                <p class="hero-location">📍Barangay Sulipan, Barangay Paligui,  Barangay San Vicente</p>
+                <p class="hero-description">
+                    Your community's safety is our priority. FloodWatch provides real-time flood monitoring,
+                    early warning systems, and comprehensive protection for all residents of Barangay Sulipan, Barangay Paligui, Barangay San Vicente.
+                    Stay informed, stay prepared, stay safe.
+                </p>
+                <!--
+                <a href="/map.html" class="cta-button">View Live Map 🗺️</a>
+                -->
+            </div>
+
+            <div class="status-indicators">
+                <div class="status-badge">
+                    <span class="status-online">●</span>
+                    System Online
+                </div>
+                <div class="status-badge">
+                    <span class="status-monitoring">●</span>
+                    24/7 Monitoring
+                </div>
+            </div>
+
+            <div class="carousel-indicators">
+                <div class="indicator"></div>
+                <div class="indicator"></div>
+                <div class="indicator"></div>
+                <div class="indicator"></div>
+                <div class="indicator"></div>
+                <div class="indicator"></div>
+            </div>
+        </section>
+        <!-- Global Danger Popup (hidden by default) -->
+        <div id="dangerPopup" style="display:none;position:fixed;top:0;left:0;width:100%;height:100vh;z-index:10000;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);backdrop-filter:blur(3px);" aria-hidden="true">
+            <div role="alertdialog" aria-modal="true" aria-labelledby="dangerPopupHeading" aria-describedby="dangerPopupMessage dangerPopupDetails" style="background:#b91c1c;color:#fff;max-width:640px;width:90%;padding:2rem 2.2rem;border-radius:1rem;box-shadow:0 12px 40px rgba(0,0,0,0.4);position:relative;font-family:system-ui,Segoe UI,Arial,sans-serif;" tabindex="-1">
+                <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
+                    <span style="font-size:2.2rem;line-height:1;" aria-hidden="true">🚨</span>
+                    <h2 id="dangerPopupHeading" style="margin:0;font-size:1.7rem;font-weight:700;letter-spacing:.5px;">DANGER WATER LEVEL</h2>
+                </div>
+                <p id="dangerPopupMessage" style="margin:0 0 1.25rem;font-size:1.05rem;line-height:1.45;">One or more sensors are reporting DANGER status. Immediate precautionary and possible evacuation procedures may be required.</p>
+                <div id="dangerPopupDetails" style="background:rgba(255,255,255,0.15);padding:.9rem 1rem;border-radius:.6rem;font-size:.9rem;line-height:1.4;margin-bottom:1.4rem;">
+                    <strong>Active Danger Sensors:</strong>
+                    <ul id="dangerPopupSensorsList" style="margin:.6rem 0 0;padding-left:1.1rem;list-style:disc;">
+                        <!-- dynamically inserted li items -->
+                    </ul>
+                </div>
+                <button id="dangerPopupAcknowledge" autofocus style="background:#fff;color:#b91c1c;font-weight:600;padding:.75rem 1.5rem;border:none;border-radius:.6rem;font-size:1rem;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.25);transition:background .25s,color .25s;">Understood</button>
+            </div>
+        </div>
+        
+        <div class="dashboard-content">
+            <section class="dashboard-grid">
+                <!-- Removed Latest Alert card per request -->
+                <div class="dashboard-card real-time-data-card">
+                    <div class="card-header">
+                        <span class="card-icon"></span>
+                        <h3 class="card-title">Real-Time Sensor Status</h3>
+                        <div class="status-badge-container">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Live</span>
+                        </div>
+                    </div>
+                    <div class="card-content sensor-status-table">
+                        <!-- Sensor 1 Row -->
+                        <div class="sensor-row pending" id="row-sensor1">
+                            <div class="sensor-icon">S1</div>
+                            <div class="sensor-meta">
+                                <span class="sensor-name">Barangay Sulipan</span>
+                                <span class="sensor-reading" id="sensor1-status">--</span>
+                            </div>
+                            <div class="sensor-badge standby" id="badge-sensor1">WAIT</div>
+                            <div class="sensor-updated" id="sensor1-last">--</div>
+                        </div>
+                        <!-- Sensor 2 Row -->
+                        <div class="sensor-row pending" id="row-sensor2">
+                            <div class="sensor-icon">S2</div>
+                            <div class="sensor-meta">
+                                <span class="sensor-name">Barangay Paligui</span>
+                                <span class="sensor-reading" id="sensor2-status">--</span>
+                            </div>
+                            <div class="sensor-badge standby" id="badge-sensor2">WAIT</div>
+                            <div class="sensor-updated" id="sensor2-last">--</div>
+                        </div>
+                        <!-- Sensor 3 Row -->
+                        <div class="sensor-row pending" id="row-sensor3">
+                            <div class="sensor-icon">S3</div>
+                            <div class="sensor-meta">
+                                <span class="sensor-name">Barangay San Vicente</span>
+                                <span class="sensor-reading" id="sensor3-status">--</span>
+                            </div>
+                            <div class="sensor-badge standby" id="badge-sensor3">WAIT</div>
+                            <div class="sensor-updated" id="sensor3-last">--</div>
+                        </div>
+                    </div>
+                    <a href="monitoring.html" class="card-link">Detailed Monitoring →</a>
+                </div>
+
+                <div class="dashboard-card public-notifications-card">
+                    <div class="card-header">
+                        <span class="card-icon">📢</span>
+                        <h3 class="card-title">Public Notifications</h3>
+                        <div class="status-badge-container">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Live</span>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <!-- Admin Post Form (Hidden by default) -->
+                        <div id="admin-post-form" style="display: none; margin-bottom: 1rem; padding: 1rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                            <h4 style="margin: 0 0 0.75rem; color: #1f2937; font-size: 0.95rem; font-weight: 600;">📝 Post New Notification</h4>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <select id="notification-type" style="padding: 8px 10px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 0.9rem;">
+                                    <option value="info">📘 Information</option>
+                                    <option value="announcement">📣 Announcement</option>
+                                    <option value="maintenance">🔧 Maintenance</option>
+                                    <option value="emergency">🚨 Emergency Alert</option>
+                                </select>
+                                <textarea id="notification-message" placeholder="Type your notification message here..." style="padding: 8px 10px; border-radius: 6px; border: 1px solid #d1d5db; resize: none; height: 60px; font-size: 0.9rem;"></textarea>
+                                <button onclick="postNotification()" style="align-self: flex-start; padding: 8px 16px; background: #3b82f6; color: white; border: none; border-radius: 6px; font-size: 0.85rem; cursor: pointer; font-weight: 500;">Post Notification</button>
+                            </div>
+                        </div>
+
+                        <!-- Notifications List -->
+                        <div id="notifications-list" style="max-height: 200px; overflow-y: auto;">
+                            <div class="notification-item" style="margin-bottom: 0.75rem; padding: 0.75rem; background: #fef3c7; border-radius: 6px; border-left: 3px solid #f59e0b;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+                                    <span style="font-size: 0.8rem; color: #92400e; font-weight: 500;">📣 ANNOUNCEMENT</span>
+                                    <span style="font-size: 0.75rem; color: #78716c;">2 hours ago</span>
+                                </div>
+                                <p style="margin: 0; font-size: 0.85rem; line-height: 1.4; color: #1f2937;">Regular system maintenance scheduled for tomorrow 2:00-4:00 AM. Brief service interruption expected.</p>
+                            </div>
+                            
+                            <div class="notification-item" style="margin-bottom: 0.75rem; padding: 0.75rem; background: #dbeafe; border-radius: 6px; border-left: 3px solid #3b82f6;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+                                    <span style="font-size: 0.8rem; color: #1e40af; font-weight: 500;">📘 INFORMATION</span>
+                                    <span style="font-size: 0.75rem; color: #78716c;">1 day ago</span>
+                                </div>
+                                <p style="margin: 0; font-size: 0.85rem; line-height: 1.4; color: #1f2937;">New sensor installed in Barangay San Vicente. Enhanced flood monitoring coverage now available.</p>
+                            </div>
+                            
+                            <div class="notification-item" style="margin-bottom: 0.75rem; padding: 0.75rem; background: #f0fdf4; border-radius: 6px; border-left: 3px solid #16a34a;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+                                    <span style="font-size: 0.8rem; color: #15803d; font-weight: 500;">📘 INFORMATION</span>
+                                    <span style="font-size: 0.75rem; color: #78716c;">3 days ago</span>
+                                </div>
+                                <p style="margin: 0; font-size: 0.85rem; line-height: 1.4; color: #1f2937;">All systems operating normally. No flood risk detected in monitored areas.</p>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 0.75rem;">
+                          <!--<a href="#" style="color: #3b82f6; font-size: 0.85rem; text-decoration: none; font-weight: 500;">View All Notifications →</a>-->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <hr>
+
+            <section class="about-us-section">
+                <div class="about-us-container">
+                    <div class="about-us-content">
+                        <h2 class="about-us-title">About FloodWatch</h2>
+                        <p class="about-us-text">
+                            FloodWatch is a non-profit initiative dedicated to protecting local communities from the devastating effects of flooding.
+                            Our system utilizes a network of advanced sensors to collect real-time data on water levels and rainfall,
+                            providing a crucial early warning system for residents and emergency responders.
+                        </p>
+                        <p class="about-us-text">
+                            We believe that with technology and community cooperation, we can significantly reduce the risks associated with
+                            natural disasters. By providing timely alerts, accurate data, and essential safety information,
+                            we empower the people of Barangay Sulipan, Barangay Paligui, Barangay San Vicente to stay prepared and safe during challenging weather conditions.
+                        </p>
+                        
+                        <!-- Warning Light System Explanation -->
+                        <div class="warning-system-info" style="margin-top: 30px; padding: 25px; background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-radius: 12px; border-left: 4px solid #3b82f6;">
+                            <h3 style="color: #1e40af; margin-bottom: 20px; font-size: 1.3rem; font-weight: 600;">🚦 Understanding Our Warning Light System</h3>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                                <div class="alert-level" style="display: flex; align-items: center; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    <div style="width: 20px; height: 20px; background: #eab308; border-radius: 50%; margin-right: 15px; box-shadow: 0 0 10px rgba(234, 179, 8, 0.4);"></div>
+                                    <div>
+                                        <strong style="color: #ca8a04; font-size: 1rem;">YELLOW - CAUTION</strong>
+                                        <p style="margin: 5px 0 0; font-size: 0.9rem; color: #374151;">Water levels rising. Stay alert and monitor updates.</p>
+                                    </div>
+                                </div>
+                                <div class="alert-level" style="display: flex; align-items: center; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    <div style="width: 20px; height: 20px; background: #f97316; border-radius: 50%; margin-right: 15px; box-shadow: 0 0 10px rgba(249, 115, 22, 0.4);"></div>
+                                    <div>
+                                        <strong style="color: #ea580c; font-size: 1rem;">ORANGE - WARNING</strong>
+                                        <p style="margin: 5px 0 0; font-size: 0.9rem; color: #374151;">Elevated risk. Prepare for possible evacuation.</p>
+                                    </div>
+                                </div>
+                                <div class="alert-level" style="display: flex; align-items: center; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    <div style="width: 20px; height: 20px; background: #dc2626; border-radius: 50%; margin-right: 15px; box-shadow: 0 0 10px rgba(220, 38, 38, 0.4);"></div>
+                                    <div>
+                                        <strong style="color: #b91c1c; font-size: 1rem;">RED - DANGER</strong>
+                                        <p style="margin: 5px 0 0; font-size: 0.9rem; color: #374151;">Critical flood risk. Evacuate immediately if advised.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <p style="margin-top: 20px; font-size: 0.9rem; color: #6b7280; text-align: center; font-style: italic;">
+                                💡 Our sensors continuously monitor water levels and automatically update the warning status to keep your community informed and safe.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="about-us-images">
+                        <div class="about-us-img-card">
+                            <img src="/design/images/sensorpic1.jpg" alt="Flood-themed image">
+                        </div>
+                        <div class="about-us-img-card">
+                            <img src="/design/images/sensorpic2.jpg" alt="Flood-themed image 2">
+                        </div>
+                        <div class="about-us-img-card">
+                            <img src="/design/images/sensorpic3.jpg" alt="Flood-themed image 3">
+                        </div>
+                        <div class="about-us-img-card">
+                            <img src="/design/images/sensorpic4.jpg" alt="Flood-themed image 4">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <hr>
+
+            <section class="assurance-section">
+                <div class="assurance-content">
+                    <h2 class="assurance-title">🏘️ Barangay Protected</h2>
+                    <p class="assurance-text">
+                        The residents of Barangay Sulipan, Barangay Paligui, and Barangay San Vicente can rest assured knowing that FloodWatch provides
+                        round-the-clock protection against flood hazards. Our advanced monitoring system,
+                        early warning network, and emergency response protocols ensure your community remains
+                        safe and well-informed during any weather condition.
+                    </p>
+                    
+                    <div class="features-grid">
+                        <div class="feature-item">
+                            <span class="feature-icon">🚨</span>
+                            <h4 class="feature-title">Early Warning System</h4>
+                            <p class="feature-description">Instant alerts sent to Barangay Sulipan, Barangay Paligui, and Barangay San Vicente residents via mobile app</p>
+                        </div>
+
+                        <div class="feature-item">
+                            <span class="feature-icon">📱</span>
+                            <h4 class="feature-title">Real-Time Updates</h4>
+                            <p class="feature-description">Live flood data, weather forecasts, and safety information specific to your location</p>
+                        </div>
+
+                        <!--<div class="feature-item">
+                            <span class="feature-icon">🗺️</span>
+                            <h4 class="feature-title">Evacuation Routes</h4>
+                            <p class="feature-description">Clear, updated evacuation maps and safe zone locations throughout Barangay Colgante</p>
+                        </div> 
+
+                        <div class="feature-item">
+                            <span class="feature-icon">🤝</span>
+                            <h4 class="feature-title">Community Network</h4>
+                            <p class="feature-description">Connected barangay officials, emergency responders, and community volunteers</p>
+                        </div>-->
+                    </div>
+                </div>
+            </section>
+
+            <hr>
+
+            <!-- Updated Weather and Feedback Section -->
+            <section class="weather-feedback-section">
+                <div class="weather-info-card">
+                    <div class="card-header">
+                        <span class="card-icon">🌤️</span>
+                        <h3 class="card-title">Apalit Weather</h3>
+                        <div class="weather-status-indicator" id="weatherStatus"></div>
+                    </div>
+                    <div class="weather-data" id="weatherData">
+                        <div class="weather-loading" style="display: flex; align-items: center; justify-content: center; height: 100px; color: #64748b;">
+                            <i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i> Loading weather data...
+                        </div>
+                    </div>
+                    <div id="weatherAlert" class="weather-alert" style="display: none;"></div>
+                </div>
+                
+                <div class="feedback-info-card">
+                    <div class="card-header">
+                        <span class="card-icon">💬</span>
+                        <h3 class="card-title">Dashboard Feedback</h3>
+                    </div>
+                    <div class="feedback-content">
+                        <p class="feedback-description">Help us improve FloodWatch by sharing your experience with our dashboard. Your feedback is valuable to our community.</p>
+                        <button class="feedback-button" onclick="showRatingModal()" style="background: #3b82f6; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 500;">Give Feedback</button>
+                    </div>
+                </div>
+            </section>
+
+            <hr>
+                 <!--
+            <section class="community-messages-section">
+               
+                <div class="card-header">
+                  <span class="card-icon">🗣️</span>
+                  <h3 class="card-title">Community Flood Reports</h3>
+                </div>
+              
+                 
+                <div class="message-list" id="messageList">
+                
+                  <div class="message-card status-high">
+                    <div class="message-header">
+                      <span class="message-sender">
+                        <img src="/design/images/nesto.png" alt="profile photo" class="profile-photo-small">
+                        Ernest L.
+                      </span>
+                      <span class="message-location">📍 Zone 5, Near Market</span>
+                    </div>
+                    <p class="message-content">
+                      The street is already flooded with knee-deep water. We need assistance for evacuation, especially for our elderly neighbors. Rain is still very heavy.
+                    </p>
+                    <div class="message-status high">High Severity</div>
+                    <p class="message-timestamp">Reported 12 minutes ago</p>
+                  </div>
+                </div>
+
+                
+                <div class="report-form-container">
+                  <h4>📢 Submit a Flood Report</h4>
+                  <form id="reportForm" class="report-form">
+                   
+                    <div class="form-group">
+                      <label for="description">Report Description</label>
+                      <textarea id="description" name="description" placeholder="Describe the situation..." required></textarea>
+                    </div>
+              
+                   
+                    <div class="form-group">
+                      <label for="location">Location</label>
+                      <input type="text" id="location" name="location" placeholder="e.g., Zone 3, Near School" required>
+                    </div>
+                    
+                    
+                    <div class="form-group">
+                      <label for="severity">Severity Level</label>
+                      <select id="severity" name="severity" required>
+                        <option value="" disabled selected>Select Severity</option>
+                        <option value="yellow">⚠ Yellow - Low Risk</option>
+                        <option value="orange">⚠⚠ Orange - Moderate Risk</option>
+                        <option value="red">⚠⚠⚠ Red - High Risk</option>
+                      </select>
+                    </div>
+              
+                    
+                    <button type="submit" class="submit-btn">Submit Report</button>
+                  </form>
+                </div>
+              </section>              
+                -->
+        <div id="ratingModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: 10000; background: rgba(0,0,0,0.7); backdrop-filter: blur(3px);">
+            <div class="modal-content" style="background: white; max-width: 500px; width: 90%; padding: 2rem; border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); position: relative; max-height: 80vh; overflow-y: auto;">
+                <span class="close-btn" onclick="closeRatingModal()" style="position: absolute; top: 1rem; right: 1rem; font-size: 1.5rem; cursor: pointer; color: #666;">&times;</span>
+                <h3 class="modal-title">Rate Your Experience</h3>
+                <p class="modal-subtitle">How helpful was this dashboard?</p>
+                
+                <div class="star-rating" style="text-align: center; margin: 1rem 0;">
+                    <span class="star" data-rating="1" style="font-size: 2rem; cursor: pointer; color: #d1d5db; transition: color 0.2s;">★</span>
+                    <span class="star" data-rating="2" style="font-size: 2rem; cursor: pointer; color: #d1d5db; transition: color 0.2s;">★</span>
+                    <span class="star" data-rating="3" style="font-size: 2rem; cursor: pointer; color: #d1d5db; transition: color 0.2s;">★</span>
+                    <span class="star" data-rating="4" style="font-size: 2rem; cursor: pointer; color: #d1d5db; transition: color 0.2s;">★</span>
+                    <span class="star" data-rating="5" style="font-size: 2rem; cursor: pointer; color: #d1d5db; transition: color 0.2s;">★</span>
+                </div>
+    
+                <form id="feedbackForm" class="feedback-form" style="margin: 1rem 0;">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="feedbackQuestion1" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">How easy was it to find the information you needed?</label>
+                        <select id="feedbackQuestion1" name="easeOfUse" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
+                            <option value="">-- Select an option --</option>
+                            <option value="very-easy">Very Easy</option>
+                            <option value="easy">Easy</option>
+                            <option value="neutral">Neutral</option>
+                            <option value="difficult">Difficult</option>
+                            <option value="very-difficult">Very Difficult</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="feedbackQuestion2" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Which feature do you find most useful?</label>
+                        <input type="text" id="feedbackQuestion2" name="mostUsefulFeature" placeholder="e.g., Real-time data, Alerts" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box;">
+                    </div>
+    
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="feedbackQuestion3" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">What improvements would you like to see?</label>
+                        <textarea id="feedbackQuestion3" name="improvements" rows="4" placeholder="Your suggestions here..." style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; resize: vertical;"></textarea>
+                    </div>
+    
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="email" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Enter your email (optional) for a response:</label>
+                        <input type="email" id="email" name="email" placeholder="youremail@example.com" style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box;">
+                    </div>
+                </form>
+    
+                <div class="rating-feedback-area">
+                    <div class="rating-feedback" id="ratingFeedback">
+                        <div class="feedback-text"></div>
+                        <div class="feedback-message"></div>
+                    </div>
+                </div>
+    
+                <button class="submit-rating-btn" onclick="submitFeedback()" style="background: #3b82f6; color: white; border: none; padding: 0.75rem 2rem; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 500; width: 100%; margin-top: 1rem;">Submit Feedback</button>
+            </div>
+        </div>
+    
+        <footer class="footer">
+            <div class="footer-container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h3>🌊 FloodWatch</h3>
+                        <p>Protecting Barangay's through advanced flood monitoring and early warning systems. Your safety is our mission.</p>
+                        <p><strong>📍 Location:</strong> Barangay Sulipan, Barangay Paligui, Barangay San Vicente</p>
+                        <p><strong>📞 Emergency:</strong> 911</p>
+                    </div>
+    
+                    <!--<div class="footer-section">
+                        <h3>🔗 Quick Links</h3>
+                        <ul>
+                            <li><a href="#">Dashboard</a></li>
+                            <li><a href="#">Flood Monitoring</a></li>
+                            <li><a href="#">Weather Updates</a></li>
+                            <li><a href="#">Emergency Contacts</a></li>
+                            <li><a href="#">Safety Guidelines</a></li>
+                        </ul>
+                    </div> 
+                        -->
+                    <div class="footer-section">
+                        <h3>📞 Contact Information</h3>
+                        <ul>
+                            <li>📧 MDRRMO APALIT</li>
+                            <li>📱 0998-180-9077</li>
+                            <li>📍 Municipal Hall Compound, Gonzales Ave., San Juan, Apalit, Pampanga </li>
+                            <li>📧PAMPANGA PROVINCIAL DISASTER RISK REDUCTION AND MANAGEMENT OFFICE</li>
+                            <li>📱(045) 435-3211, (045) 455-0278</li>
+                            <li>📍 Capitol Compound, Brgy. Santo Niño and PEO Compound, Brgy, Sindalan, City of San Fernando Pampanga</li>
+                            <li>⏰ 24/7 Monitoring</li>
+                            <li>🚨 Emergency Hotline: 911</li>
+                        </ul>
+                    </div>
+    
+                    <div class="footer-section">
+                        <h3>🛡️ Community Safety</h3>
+                        <p>FloodWatch ensures the safety and security of certain barangay's in Apalit Pampanga</p>
+                        <ul>
+                            <li>✓ 24/7 Water Level Monitoring</li>
+                           <!-- <li>✓ Weather Pattern Analysis</li>-->
+                           <!--<li>✓ Emergency Response Coordination</li>-->
+                            <li>✓ Community Alert Systems</li>
+                        </ul>
+                    </div>
+                </div>
+    
+                <div class="footer-bottom">
+                    <p>&copy; 2025 FloodWatch - Barangay Protection System. All rights reserved. | Keeping our community safe, one alert at a time. 🌊💙</p>
+                </div>
+            </div>
+        </footer>
+       
+        <!-- Global logout function -->
+        <script>
+            // Global logout function accessible to onclick handlers
+            async function logout() {
+                try {
+                    // Import Firebase auth dynamically
+                    const { getAuth, signOut } = await import('https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js');
+                    const { app } = await import('/js/firebase-config.js');
+                    
+                    const auth = getAuth(app);
+                    await signOut(auth);
+                    
+                    // Clear any cached data
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    
+                    // Redirect to login page
+                    window.location.href = '/auth/auth.html';
+                } catch (error) {
+                    console.error('Error signing out:', error);
+                    alert('Error signing out: ' + error.message);
+                    // Force redirect even on error
+                    window.location.href = '/auth/auth.html';
+                }
+            }
+        </script>
+        
+        <script type="module" src="/js/firebase-config.js"></script>
+        <script type="module" src="/js/index.js"></script>
+    </body>
+    </html>

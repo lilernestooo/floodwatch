@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodWatch - System Logs</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .logs-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .logs-header {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logs-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+        }
+
+        .logs-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .filter-select, .date-input {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .refresh-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .refresh-btn:hover {
+            background: #059669;
+        }
+
+        .logs-table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .logs-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .logs-table th {
+            background: #f8fafc;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .logs-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: top;
+        }
+
+        .logs-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .log-level {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .log-level.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .log-level.warning {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .log-level.error {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .log-level.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .log-timestamp {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .log-message {
+            max-width: 400px;
+            word-wrap: break-word;
+        }
+
+        .log-source {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .no-logs {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #3b82f6;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .logs-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                justify-content: space-between;
+            }
+
+            .logs-table-container {
+                overflow-x: auto;
+            }
+
+            .logs-table {
+                min-width: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <div class="nav-logo">
+                <img src="/design/images/floodwatchlogo.png" alt="FloodGuard Logo" class="logo-image">
+                <span class="logo-text">FloodWatch</span>
+            </div>
+    
+            <!-- Hamburger Menu (Mobile) -->
+            <div class="hamburger" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+    
+            <!-- Nav Menu -->
+            <ul class="nav-menu" id="navMenu">
+                <li class="profile-dropdown-container">
+                    <a href="#" class="nav-link profile-link-toggle">
+                        <img src="/design/images/profile.png" alt="Profile" class="nav-profile-photo">
+                        <i class="fas fa-chevron-down profile-chevron"></i>
+                    </a>
+                    <div class="profile-dropdown-menu">
+                        <div class="dropdown-header">
+                            <img src="/design/images/profile.png" alt="Profile" class="dropdown-profile-photo">
+                            <span id="userDisplayName">Welcome <br> User</span>
+                        </div>
+                        <a href="/index.html"><i class="fas fa-home icon"></i>Dashboard</a>
+                        <a href="/admin.html" id="admin-dashboard-link" style="display: none;"><i class="fas fa-user-shield icon"></i>Admin Dashboard</a>
+                        <a href="/feedback.html" id="feedback-admin-link" style="display: none;"><i class="fas fa-comments icon"></i>View Feedback</a>
+                        <a href="/logs.html" id="logs-link" style="display: none;"><i class="fas fa-file-alt icon"></i>System Logs</a>
+                        <a href="/map.html"><i class="fas fa-map icon"></i>Map</a>
+                        <a href="/monitoring.html"><i class="fas fa-chart-line icon"></i>Monitoring</a>
+                        <a href="/profile.html"><i class="fas fa-user-edit icon"></i>Edit Profile</a>
+                        <hr>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt icon"></i>Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="logs-container">
+            <!-- Header -->
+            <div class="logs-header">
+                <h1><i class="fas fa-file-alt"></i> System Logs</h1>
+                <p>Monitor FloodWatch system activities and sensor events</p>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalLogs">--</div>
+                    <div class="stat-label">Total Logs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="todayLogs">--</div>
+                    <div class="stat-label">Today's Logs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="errorCount">--</div>
+                    <div class="stat-label">Errors</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="warningCount">--</div>
+                    <div class="stat-label">Warnings</div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="logs-controls">
+                <div class="filter-group">
+                    <label for="levelFilter">Level:</label>
+                    <select id="levelFilter" class="filter-select">
+                        <option value="all">All Levels</option>
+                        <option value="info">Info</option>
+                        <option value="warning">Warning</option>
+                        <option value="error">Error</option>
+                        <option value="success">Success</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="sourceFilter">Source:</label>
+                    <select id="sourceFilter" class="filter-select">
+                        <option value="all">All Sources</option>
+                        <option value="sensor">Sensors</option>
+                        <option value="auth">Authentication</option>
+                        <option value="system">System</option>
+                        <option value="database">Database</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="dateFilter">Date:</label>
+                    <input type="date" id="dateFilter" class="date-input">
+                </div>
+
+                <button class="refresh-btn" onclick="refreshLogs()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+
+            <!-- Logs Table -->
+            <div class="logs-table-container">
+                <table class="logs-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Level</th>
+                            <th>Source</th>
+                            <th>Message</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <tr>
+                            <td colspan="5" class="no-logs">
+                                <i class="fas fa-spinner fa-spin"></i> Loading logs...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Global logout function -->
+    <script>
+        // Global logout function accessible to onclick handlers
+        async function logout() {
+            try {
+                // Import Firebase auth dynamically
+                const { getAuth, signOut } = await import('https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js');
+                const { app } = await import('/js/firebase-config.js');
+                
+                const auth = getAuth(app);
+                await signOut(auth);
+                
+                // Clear any cached data
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                // Redirect to login page
+                window.location.href = '/auth/auth.html';
+            } catch (error) {
+                console.error('Error signing out:', error);
+                alert('Error signing out: ' + error.message);
+                // Force redirect even on error
+                window.location.href = '/auth/auth.html';
+            }
+        }
+
+        // Toggle mobile menu
+        function toggleMenu() {
+            const navMenu = document.getElementById('navMenu');
+            navMenu.classList.toggle('active');
+        }
+
+        // Refresh logs function
+        function refreshLogs() {
+            location.reload();
+        }
+    </script>
+
+    <script type="module" src="/js/firebase-config.js"></script>
+    <script type="module" src="/js/logs.js"></script>
+</body>
+</html>

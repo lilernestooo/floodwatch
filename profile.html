@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodWatch - Edit Profile</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Enhanced section title styling */
+        .section-title {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+        }
+        
+        .section-icon {
+            font-size: 1.2em;
+        }
+        
+        /* Form section styling */
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: #fafbfc;
+        }
+        
+        /* HR styling */
+        .section-separator {
+            border: none;
+            border-top: 2px solid #e5e7eb;
+            margin: 25px 0;
+            background: linear-gradient(to right, #e5e7eb, #d1d5db, #e5e7eb);
+            height: 1px;
+        }
+        
+        .page-separator {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.6); /* Slightly white transparent, and thinner */
+    margin: 30px 0;
+    background: linear-gradient(to right, transparent, #3b82f6, transparent);
+    height: 1px; /* Thinner height */
+    border-radius: 2px;
+}
+        
+        /* Security section enhancement */
+        .security-section {
+            background:linear-gradient(to right, #faff8f, #ffc700);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .security-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .security-icon {
+            font-size: 1.2em;
+        }
+        
+        .security-title {
+            margin: 0;
+            color: black;
+            font-weight: 600;
+        }
+        
+        .security-description {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+        
+        /* Checkbox styling */
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .checkbox-item:hover {
+            border-color: #3b82f6;
+            background: #f8faff;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            margin: 0;
+            transform: scale(1.2);
+            accent-color: #3b82f6;
+        }
+        
+        .form-help {
+            color: #6b7280;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        select {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            width: 100%;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Logo -->
+            <div class="nav-logo">
+                <img src="/design/images/floodwatchlogo.png" alt="FloodWatch Logo" class="logo-image">
+                <span class="logo-text">FloodWatch</span>
+            </div>
+    
+            <!-- Hamburger Menu (Mobile) 
+            <div class="hamburger" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+                -->
+            <!-- Nav Menu -->
+            <ul class="nav-menu" id="navMenu">
+                <li class="profile-dropdown-container">
+                    <a href="#" class="nav-link profile-link-toggle">
+                        <img src="/design/images/profile.png" alt="Profile" class="nav-profile-photo">
+                        <i class="fas fa-chevron-down profile-chevron"></i>
+                    </a>
+                    <div class="profile-dropdown-menu">
+                        <div class="dropdown-header">
+                            <img src="/design/images/profile.png" alt="Profile" class="dropdown-profile-photo">
+                            <span id="userDisplayName">Welcome <br> User</span>
+                        </div>
+                            <a href="/index.html"><i class="fas fa-home icon"></i>Dashboard</a>
+                            <a href="/admin.html" id="admin-dashboard-link" style="display: none;"><i class="fas fa-user-shield icon"></i>Admin Dashboard</a>
+                            <a href="/feedback.html" id="feedback-admin-link" style="display: none;"><i class="fas fa-comments icon"></i>View Feedback</a>
+                           <!-- <a href="/alert.html" id="alerts-link" style="display: none;"><i class="fas fa-bell icon"></i>Alerts</a>-->
+                            <a href="/map.html"><i class="fas fa-map icon"></i>Map</a>
+                            <a href="/monitoring.html"><i class="fas fa-chart-line icon"></i>Monitoring</a>
+                        <a href="/profile.html"><i class="fas fa-user-edit icon"></i>Edit Profile</a>
+                       <!-- <a href="#"><i class="fas fa-cog icon"></i>Settings</a>
+                        <a href="#"><i class="fas fa-user-circle icon"></i>Manage Account</a>-->
+                        <hr>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt icon"></i>Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">✏️ Edit Your Profile</h1>
+            <p class="page-subtitle">Update your personal information</p>
+            
+        </div>
+
+        <hr class="page-separator">
+
+        <!-- Success Message -->
+        <div id="successMessage" class="success-message">
+            ✅ Profile updated successfully!
+        </div>
+
+        <!-- Profile Container -->
+        <div class="profile-container">
+            <!-- Profile Card -->
+            <div class="profile-card">
+                <div class="profile-photo-container">
+                    <img src="design/images/profile.png" alt="Profile Photo" class="profile-photo" id="profileImage">
+                    <!--<button class="photo-upload-btn" onclick="uploadPhoto()" title="Change Photo">📷</button>-->
+                    <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="previewPhoto(this)">
+                </div>
+                <h2 class="profile-name" id="displayName">Ernest Lazatin</h2>
+                <div class="profile-role">Administrator</div>
+                <div class="profile-status">
+                    <div class="status-indicator"></div>
+                    Online
+                </div>
+            </div>
+
+            <!-- Edit Form -->
+            <div class="edit-form-container">
+                <div class="form-header">
+                    <span class="form-header-icon">⚙️</span>
+                    <h2 class="form-header-title">Edit Your Profile</h2>
+                </div>
+
+                <hr class="section-separator">
+
+                <form id="profileForm" onsubmit="return saveProfile(event)">
+                    <!-- Personal Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">👤</span>
+                            Personal Information
+                        </h3>
+                        <hr class="section-separator">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="fullName">Full Name *</label>
+                                <input type="text" id="fullName" name="fullName" value="" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">📞</span>
+                            Contact Information
+                        </h3>
+                        <hr class="section-separator">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" name="email" value="" required readonly style="background-color: #f0f0f0; cursor: not-allowed;">
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" value="+63 917 123 4567" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="alternatePhone">Alternate Phone</label>
+                                <input type="tel" id="alternatePhone" name="alternatePhone" value="+63 945 678 9012">
+                            </div>
+                            <div class="form-group">
+                                <label for="emergencyContact">Emergency Contact</label>
+                                <input type="tel" id="emergencyContact" name="emergencyContact" value="+63 912 345 6789">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Section -->
+                    <div class="form-section">
+                        <div class="security-section">
+                            <div class="security-header">
+                                <span class="security-icon">🔐</span>
+                                <h3 class="security-title">Password & Security</h3>
+                            </div>
+                            <p class="security-description">
+                                Keep your account secure by updating your password and security settings regularly.
+                            </p>
+                        </div>
+                        <hr class="section-separator">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="currentPassword">Current Password</label>
+                                <input type="password" id="currentPassword" name="currentPassword" placeholder="Enter current password">
+                            </div>
+                            <div class="form-group">
+                                <label for="newPassword">New Password</label>
+                                <input type="password" id="newPassword" name="newPassword" placeholder="Enter new password">
+                            </div>
+                            <div class="form-group">
+                                <label for="confirmPassword">Confirm New Password</label>
+                                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm new password">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barangay Selection Section -->
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">📍</span>
+                            Barangay Location & Alert Preferences
+                        </h3>
+                        <hr class="section-separator">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="primaryBarangay">Primary Barangay *</label>
+                                <select id="primaryBarangay" name="primaryBarangay" required>
+                                    <option value="">Select your barangay...</option>
+                                    <option value="sulipan">Barangay Sulipan</option>
+                                    <option value="paligui">Barangay Paligui</option>
+                                    <option value="sanvicente">Barangay San Vicente</option>
+                                </select>
+                                <small class="form-help">This is your main location where you'll receive priority flood alerts.</small>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label>Additional Alert Areas (Optional)</label>
+                                <div class="checkbox-group" style="margin-top: 10px;">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" id="alertSulipan" name="additionalAreas" value="sulipan">
+                                        <span class="checkmark"></span>
+                                        Barangay Sulipan
+                                        <small style="display: block; color: #6b7280; margin-top: 2px;">Receive alerts for Sensor 1 area</small>
+                                    </label>
+                                    
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" id="alertPaligui" name="additionalAreas" value="paligui">
+                                        <span class="checkmark"></span>
+                                        Barangay Paligui
+                                        <small style="display: block; color: #6b7280; margin-top: 2px;">Receive alerts for Sensor 2 area</small>
+                                    </label>
+                                    
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" id="alertSanVicente" name="additionalAreas" value="sanvicente">
+                                        <span class="checkmark"></span>
+                                        Barangay San Vicente
+                                        <small style="display: block; color: #6b7280; margin-top: 2px;">Receive alerts for Sensor 3 area</small>
+                                    </label>
+                                </div>
+                                <small class="form-help">Select additional areas where you work, study, or have family members.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notification Preferences Section 
+                    <div class="form-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">🔔</span>
+                            Notification Preferences
+                        </h3>
+                        <hr class="section-separator">
+                        <div class="notification-grid">
+                            <div class="notification-item">
+                                <div class="notification-label">
+                                    <div class="notification-title">Flood Alerts</div>
+                                    <div class="notification-desc">Critical flood warnings and updates</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="notification-item">
+                                <div class="notification-label">
+                                    <div class="notification-title">Weather Updates</div>
+                                    <div class="notification-desc">Daily weather forecasts and warnings</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="notification-item">
+                                <div class="notification-label">
+                                    <div class="notification-title">Community Announcements</div>
+                                    <div class="notification-desc">Barangay news and announcements</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="notification-item">
+                                <div class="notification-label">
+                                    <div class="notification-title">System Maintenance</div>
+                                    <div class="notification-desc">FloodGuard system updates</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="notification-item">
+                                <div class="notification-label">
+                                    <div class="notification-title">SMS Alerts</div>
+                                    <div class="notification-desc">Text message notifications</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="notification-item">
+                                <div class="notification-label">
+                                    <div class="notification-title">Email Notifications</div>
+                                    <div class="notification-desc">Email updates and reports</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                        
+                    <hr class="page-separator">-->
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <a href="profile.html" class="btn btn-secondary">
+                            ❌ Cancel
+                        </a>
+                        <button type="button" class="btn btn-danger" onclick="resetForm()">
+                            🔄 Reset
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="changePassword()">
+                            🔒 Change Password
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            💾 Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🌊 FloodWatch</h3>
+                    <p>Protecting Barangay's through advanced flood monitoring and early warning systems. Your safety is our mission.</p>
+                    <p><strong>📍 Location:</strong> Barangay Sulipan, Barangay Paligui, Barangay San Vicente</p>
+                    <p><strong>📞 Emergency:</strong> 911</p>
+                </div>
+
+                <!--<div class="footer-section">
+                    <h3>🔗 Quick Links</h3>
+                    <ul>
+                        <li><a href="#">Dashboard</a></li>
+                        <li><a href="#">Flood Monitoring</a></li>
+                        <li><a href="#">Weather Updates</a></li>
+                        <li><a href="#">Emergency Contacts</a></li>
+                        <li><a href="#">Safety Guidelines</a></li>
+                    </ul>
+                </div> 
+                    -->
+                <div class="footer-section">
+                    <h3>📞 Contact Information</h3>
+                    <ul>
+                        <li>📧 MDRRMO APALIT</li>
+                        <li>📱 0998-180-9077</li>
+                        <li>📍 Municipal Hall Compound, Gonzales Ave., San Juan, Apalit, Pampanga </li>
+                        <li>📧PAMPANGA PROVINCIAL DISASTER RISK REDUCTION AND MANAGEMENT OFFICE</li>
+                        <li>📱(045) 435-3211, (045) 455-0278</li>
+                        <li>📍 Capitol Compound, Brgy. Santo Niño and PEO Compound, Brgy, Sindalan, City of San Fernando Pampanga</li>
+                        <li>⏰ 24/7 Monitoring</li>
+                        <li>🚨 Emergency Hotline: 911</li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>🛡️ Community Safety</h3>
+                    <p>FloodWatch ensures the safety and security of certain barangay's in Apalit Pampanga</p>
+                    <ul>
+                        <li>✓ 24/7 Water Level Monitoring</li>
+                       <!-- <li>✓ Weather Pattern Analysis</li>-->
+                       <!--<li>✓ Emergency Response Coordination</li>-->
+                        <li>✓ Community Alert Systems</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 FloodWatch - Barangay Protection System. All rights reserved. | Keeping our community safe, one alert at a time. 🌊💙</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="/js/profile.js"></script>
+    
+    <!-- Global functions for button handlers -->
+    <script>
+        // Global variables to be set by the module
+        window.firebaseAuth = null;
+        window.firebaseDb = null;
+        
+        // Global functions accessible to onclick handlers
+        async function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // Validation
+            if (!currentPassword) {
+                alert('Please enter your current password.');
+                return;
+            }
+
+            if (!newPassword) {
+                alert('Please enter a new password.');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                alert('New password must be at least 6 characters long.');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                alert('New passwords do not match.');
+                return;
+            }
+
+            try {
+                const user = window.firebaseAuth.currentUser;
+                if (!user || !user.email) {
+                    alert('Please log in to change your password.');
+                    return;
+                }
+
+                // Import Firebase auth functions
+                const { EmailAuthProvider, reauthenticateWithCredential, updatePassword } = await import('https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js');
+                
+                // Create credential for re-authentication
+                const credential = EmailAuthProvider.credential(user.email, currentPassword);
+                
+                // Re-authenticate the user
+                await reauthenticateWithCredential(user, credential);
+
+                // Update password
+                await updatePassword(user, newPassword);
+
+                // Clear password fields
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+
+                alert('Password updated successfully!');
+
+            } catch (error) {
+                console.error('Error changing password:', error);
+                
+                if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-login-credentials') {
+                    alert('Current password is incorrect. Please check your current password and try again.');
+                } else if (error.code === 'auth/weak-password') {
+                    alert('The new password is too weak. Please choose a stronger password.');
+                } else if (error.code === 'auth/requires-recent-login') {
+                    alert('For security reasons, please log out and log back in, then try changing your password again.');
+                } else if (error.code === 'auth/too-many-requests') {
+                    alert('Too many failed attempts. Please wait a few minutes and try again.');
+                } else {
+                    alert('Error changing password: ' + (error.message || 'Please try again later.'));
+                }
+            }
+        }
+
+        function resetForm() {
+            if (confirm('Are you sure you want to reset all changes?')) {
+                document.getElementById('profileForm').reset();
+                window.location.reload();
+            }
+        }
+
+        async function saveProfile(event) {
+            event.preventDefault();
+            
+            try {
+                const user = window.firebaseAuth.currentUser;
+                if (!user) {
+                    alert('Please log in to save your profile.');
+                    return false;
+                }
+
+                // Import required Firebase functions
+                const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js');
+
+                // Update display name if changed
+                const fullName = document.getElementById('fullName').value;
+                if (fullName && fullName !== user.displayName) {
+                    const { updateProfile } = await import('https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js');
+                    await updateProfile(user, { displayName: fullName });
+                }
+
+                // Get barangay preferences
+                const primaryBarangay = document.getElementById('primaryBarangay').value;
+                const additionalAreas = [];
+                const checkboxes = document.querySelectorAll('input[name="additionalAreas"]:checked');
+                checkboxes.forEach(checkbox => {
+                    additionalAreas.push(checkbox.value);
+                });
+
+                // Save contact information and barangay preferences
+                const contactRef = doc(window.firebaseDb, 'userContacts', user.uid);
+                await setDoc(contactRef, {
+                    phone: document.getElementById('phone').value || '',
+                    alternatePhone: document.getElementById('alternatePhone').value || '',
+                    emergencyContact: document.getElementById('emergencyContact').value || '',
+                    primaryBarangay: primaryBarangay,
+                    additionalAreas: additionalAreas,
+                    updatedAt: new Date()
+                }, { merge: true });
+
+                alert('Profile updated successfully!');
+
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                alert('Error saving profile: ' + error.message);
+            }
+
+            return false;
+        }
+
+        function uploadPhoto() {
+            document.getElementById('photoInput').click();
+        }
+
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profileImage').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function logout() {
+            try {
+                await window.firebaseAuth.signOut();
+                window.location.href = '/auth/auth.html';
+            } catch (error) {
+                console.error('Error signing out:', error);
+                alert('Error signing out: ' + error.message);
+            }
+        }
+    </script>
+    
+    <script type="module">
+        import { app } from '/js/firebase-config.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js';
+        import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js';
+
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        // Make auth and db available globally for button handlers
+        window.firebaseAuth = auth;
+        window.firebaseDb = db;
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // Check admin role and show admin-only links
+                const idTokenResult = await user.getIdTokenResult();
+                if (idTokenResult.claims.admin) {
+                    const adminDashboardLink = document.getElementById('admin-dashboard-link');
+                    if (adminDashboardLink) {
+                        adminDashboardLink.style.display = 'block';
+                    }
+                    const feedbackAdminLink = document.getElementById('feedback-admin-link');
+                    if (feedbackAdminLink) {
+                        feedbackAdminLink.style.display = 'block';
+                    }
+                }
+                
+                const displayName = user.displayName || user.email.split('@')[0];
+                const userDisplayNameElement = document.getElementById('userDisplayName');
+                if (userDisplayNameElement) userDisplayNameElement.innerHTML = `Welcome <br> ${displayName}`;
+                const profileNameElement = document.getElementById('displayName');
+                if (profileNameElement) profileNameElement.textContent = displayName;
+                const fullNameInputElement = document.getElementById('fullName');
+                if (fullNameInputElement) fullNameInputElement.value = displayName;
+                const emailInputElement = document.getElementById('email');
+                if (emailInputElement) emailInputElement.value = user.email || '';
+
+                // Load contact doc and barangay preferences
+                const contactRef = doc(db, 'userContacts', user.uid);
+                try {
+                    const snap = await getDoc(contactRef);
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        (document.getElementById('phone')||{}).value = data.phone || '';
+                        (document.getElementById('alternatePhone')||{}).value = data.alternatePhone || '';
+                        (document.getElementById('emergencyContact')||{}).value = data.emergencyContact || '';
+                        
+                        // Load barangay preferences
+                        if (data.primaryBarangay) {
+                            const primarySelect = document.getElementById('primaryBarangay');
+                            if (primarySelect) primarySelect.value = data.primaryBarangay;
+                        }
+                        
+                        if (data.additionalAreas && Array.isArray(data.additionalAreas)) {
+                            data.additionalAreas.forEach(area => {
+                                const checkbox = document.getElementById(`alert${area.charAt(0).toUpperCase() + area.slice(1)}`);
+                                if (!checkbox) {
+                                    // Handle different ID formats
+                                    const altCheckbox = document.querySelector(`input[value="${area}"]`);
+                                    if (altCheckbox) altCheckbox.checked = true;
+                                } else {
+                                    checkbox.checked = true;
+                                }
+                            });
+                        }
+                    }
+                } catch(err){ console.error('Contact load error', err); }
+            } else {
+                window.location.href = '/auth/auth.html';
+            }
+        });
+
+        // Save contacts function
+        async function saveContacts(){
+            const user = auth.currentUser; if(!user) return;
+            const contactRef = doc(db, 'userContacts', user.uid);
+            await setDoc(contactRef, {
+                phone: document.getElementById('phone').value || '',
+                alternatePhone: document.getElementById('alternatePhone').value || '',
+                emergencyContact: document.getElementById('emergencyContact').value || ''
+            }, { merge: true });
+            alert('Contact information saved');
+        }
+        window.saveContacts = saveContacts;
+
+
+
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodWatch - Advanced Monitoring System</title>
+    <link rel="stylesheet" href="./css/stylesheet.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* pare tin ya problema footer ni */
+.footer {
+    background: rgba(30, 58, 138, 0.95);
+    backdrop-filter: blur(20px);
+    color: white;
+    padding: 40px 0 20px;
+    margin-top: 60px;
+    position: relative;
+    overflow: hidden;
+}
+
+.footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1) 2px, transparent 2px),
+        radial-gradient(circle at 70% 70%, rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 150px 150px, 100px 100px;
+    animation: float 25s infinite linear;
+    pointer-events: none;
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    margin-bottom: 30px;
+}
+
+.footer-section h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #93c5fd;
+}
+
+.footer-section p, .footer-section li {
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.footer-section ul {
+    list-style: none;
+}
+
+.footer-section a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer-section a:hover {
+    color: #93c5fd;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    padding-top: 20px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+}
+
+/* Status color classes (mirrors dashboard) */
+.status-safe { color:#16a34a; }
+.status-warning { color:#eab308; }
+.status-critical { color:#f97316; }
+.status-danger { color:#dc2626; }
+.status-standby { color:#64748b; }
+
+/* Display box enhancements */
+.display-box { font-weight:700; font-size:1.4rem; letter-spacing:.5px; }
+.display-box.status-danger { animation: dangerPulse 1s infinite; }
+@keyframes dangerPulse { 0%,100%{text-shadow:0 0 4px rgba(220,38,38,0.6);} 50%{text-shadow:0 0 10px rgba(220,38,38,0.2);} }
+
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <img src="design/images/floodwatchlogo.png" alt="FloodWatch Logo" class="logo-image">
+                FloodWatch
+            </a>
+            <ul class="nav-menu">
+              <!--  <li><a href="index.html" class="nav-link">🏠 Dashboard</a></li>
+                <li><a href="#" class="nav-link active">📊 Monitoring</a></li>
+                
+               <li id="admin-alerts-link" style="display: none;"><a href="alert.html" class="nav-link">🔔 Alerts</a></li> --> 
+                
+                <!--
+                <li><a href="map.html" class="nav-link">📍 Map</a></li>
+                -->
+                <li class="profile-dropdown-container">
+                    <a href="#" class="nav-link profile-link-toggle">
+                        <img src="design/images/profile.png" alt="Profile" class="nav-profile-photo">
+                        <i class="fas fa-chevron-down profile-chevron"></i>
+                    </a>
+                    <div class="profile-dropdown-menu">
+                        <div class="dropdown-header">
+                            <img src="/design/images/profile.png" alt="Profile" class="dropdown-profile-photo">
+                            <span id="userDisplayName">Welcome <br> User</span>
+                        </div>
+                            <a href="/index.html"><i class="fas fa-home icon"></i>Dashboard</a>
+                            <a href="/admin.html" id="admin-dashboard-link" style="display: none;"><i class="fas fa-user-shield icon"></i>Admin Dashboard</a>
+                            <a href="/feedback.html" id="feedback-admin-link" style="display: none;"><i class="fas fa-comments icon"></i>View Feedback</a>
+                           <!-- <a href="/alert.html" id="alerts-link" style="display: none;"><i class="fas fa-bell icon"></i>Alerts</a>-->
+                            <a href="/map.html"><i class="fas fa-map icon"></i>Map</a>
+                            <a href="/monitoring.html"><i class="fas fa-chart-line icon"></i>Monitoring</a>
+                        <a href="/profile.html"><i class="fas fa-user-edit icon"></i>Edit Profile</a>
+                       <!-- <a href="#"><i class="fas fa-cog icon"></i>Settings</a> 
+                        <a href="#"><i class="fas fa-user-circle icon"></i>Manage Account</a>-->
+                        <hr>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt icon"></i>Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="header-section">
+            <h1>Real-Time Flood Monitoring</h1>
+            <div class="status-indicator">
+                <div class="status-dot green" id="statusDot"></div>
+                <span id="statusText">System Operational - Normal Conditions</span>
+            </div>
+            <div class="current-time" id="currentTime"></div>
+        </section>
+
+        <!-- Removed threshold explanation cards per request; spacer keeps layout consistent -->
+        <div style="height:10px; margin-top:10px;"></div>
+
+        <hr class="styled-separator">
+
+        <div class="monitoring-container">
+            <!-- Metrics cards removed per request; placeholder left to keep spacing -->
+            <div class="monitoring-grid removed-metrics" style="min-height:0; padding:0; margin:0 0 10px 0;"></div>
+    
+            <div class="sensors-section">
+                <h2 class="sensors-title">Monitoring Station</h2>
+                <div class="sensors-grid">
+                    <div class="sensor-panel">
+                        <div class="sensor-header">
+                            <div class="sensor-info">
+                                <div class="sensor-icon">📍</div>
+                                <div class="sensor-details">
+                                    <h3>Barangay Sulipan</h3>
+                                </div>
+                            </div>
+                            <!-- ONLINE badge removed -->
+                        </div>
+                        
+                        <div class="display-box" id="sensor1Display">-- ft</div>
+                        
+                        <div class="warning-lights">
+                            <div class="warning-light">
+                                <div class="light-bulb yellow" id="sensor1Yellow"></div>
+                                <div class="light-label" style="color:#eab308;">WARNING</div>
+                            </div>
+                            <div class="warning-light">
+                                <div class="light-bulb orange" id="sensor1Orange"></div>
+                                <div class="light-label" style="color:#f97316;">CRITICAL</div>
+                            </div>
+                            <div class="warning-light">
+                                <div class="light-bulb red" id="sensor1Red"></div>
+                                <div class="light-label" style="color:#dc2626;">DANGER</div>
+                            </div>
+                        </div>
+                        
+                        <div class="sensor-data" style="min-height:8px;"><!-- metrics removed --></div>
+                    </div>
+    
+                    <div class="sensor-panel">
+                        <div class="sensor-header">
+                            <div class="sensor-info">
+                                <div class="sensor-icon">📍</div>
+                                <div class="sensor-details">
+                                    <h3>Barangay Paligui</h3>
+                                </div>
+                            </div>
+                            <!-- ONLINE badge removed -->
+                        </div>
+                        
+                        <div class="display-box" id="sensor2Display">-- ft</div>
+                        
+                        <div class="warning-lights">
+                            <div class="warning-light">
+                                <div class="light-bulb yellow" id="sensor2Yellow"></div>
+                                <div class="light-label" style="color:#eab308;">WARNING</div>
+                            </div>
+                            <div class="warning-light">
+                                <div class="light-bulb orange" id="sensor2Orange"></div>
+                                <div class="light-label" style="color:#f97316;">CRITICAL</div>
+                            </div>
+                            <div class="warning-light">
+                                <div class="light-bulb red" id="sensor2Red"></div>
+                                <div class="light-label" style="color:#dc2626;">DANGER</div>
+                            </div>
+                        </div>
+                        
+                        <div class="sensor-data" style="min-height:8px;"><!-- metrics removed --></div>
+                    </div>
+    
+                    <div class="sensor-panel">
+                        <div class="sensor-header">
+                            <div class="sensor-info">
+                                <div class="sensor-icon">📍</div>
+                                <div class="sensor-details">
+                                    <h3>Barangay San Vicente</h3>
+                                </div>
+                            </div>
+                            <!-- ONLINE badge removed -->
+                        </div>
+                        
+                        <div class="display-box" id="sensor3Display">-- ft</div>
+                        
+                        <div class="warning-lights">
+                            <div class="warning-light">
+                                <div class="light-bulb yellow" id="sensor3Yellow"></div>
+                                <div class="light-label" style="color:#eab308;">WARNING</div>
+                            </div>
+                            <div class="warning-light">
+                                <div class="light-bulb orange" id="sensor3Orange"></div>
+                                <div class="light-label" style="color:#f97316;">CRITICAL</div>
+                            </div>
+                            <div class="warning-light">
+                                <div class="light-bulb red active" id="sensor3Red"></div>
+                                <div class="light-label" style="color:#dc2626;">DANGER</div>
+                            </div>
+                        </div>
+                        
+                        <div class="sensor-data" style="min-height:8px;"><!-- metrics removed --></div>
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+            <!-- WATER LEVEL TREND CHARTS TEMPORARILY HIDDEN -->
+            <div class="chart-container" style="display: none;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                    <h2 style="margin-bottom: 1rem; color: #1f2937; margin-right:auto;">📈 Sensor 1 Water Level Trend</h2>
+                    <div style="display:flex; align-items:center; gap:0.5rem;">
+                        <label for="rangeSelect1" style="font-weight:600; color:#374151;">View:</label>
+                        <select id="rangeSelect1" aria-label="Select time range" style="padding:6px 10px; border-radius:8px; border:1px solid #e5e7eb; background:white;">
+                            <option value="10min">10 Minutes</option>
+                            <option value="30min">30 Minutes</option>
+                            <option value="hourly">Hourly</option>
+                            <option value="24h" selected>24 Hours</option>
+                            <option value="month">Month (30 days)</option>
+                            <option value="year">Year (12 months)</option>
+                        </select>
+                    </div>
+                </div>
+                <p style="margin:0 0 12px 0; color:#6b7280; font-size:0.95rem;">Data updated every 5 minutes • Last update: <span id="lastUpdate1"></span></p>
+                <div style="background:white; padding:16px; border-radius:12px; box-shadow: 0 6px 20px rgba(15,23,42,0.06);">
+                    <canvas id="waterLevelChart1" width="1200" height="420" aria-label="Sensor 1 water level trend chart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container" style="display: none;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                    <h2 style="margin-bottom: 1rem; color: #1f2937; margin-right:auto;">📈 Sensor 2 Water Level Trend</h2>
+                    <div style="display:flex; align-items:center; gap:0.5rem;">
+                        <label for="rangeSelect2" style="font-weight:600; color:#374151;">View:</label>
+                        <select id="rangeSelect2" aria-label="Select time range" style="padding:6px 10px; border-radius:8px; border:1px solid #e5e7eb; background:white;">
+                            <option value="10min">10 Minutes</option>
+                            <option value="30min">30 Minutes</option>
+                            <option value="hourly">Hourly</option>
+                            <option value="24h" selected>24 Hours</option>
+                            <option value="month">Month (30 days)</option>
+                            <option value="year">Year (12 months)</option>
+                        </select>
+                    </div>
+                </div>
+                <p style="margin:0 0 12px 0; color:#6b7280; font-size:0.95rem;">Data updated every 5 minutes • Last update: <span id="lastUpdate2"></span></p>
+                <div style="background:white; padding:16px; border-radius:12px; box-shadow: 0 6px 20px rgba(15,23,42,0.06);">
+                    <canvas id="waterLevelChart2" width="1200" height="420" aria-label="Sensor 2 water level trend chart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container" style="display: none;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                    <h2 style="margin-bottom: 1rem; color: #1f2937; margin-right:auto;">📈 Sensor 3 Water Level Trend</h2>
+                    <div style="display:flex; align-items:center; gap:0.5rem;">
+                        <label for="rangeSelect3" style="font-weight:600; color:#374151;">View:</label>
+                        <select id="rangeSelect3" aria-label="Select time range" style="padding:6px 10px; border-radius:8px; border:1px solid #e5e7eb; background:white;">
+                            <option value="10min">10 Minutes</option>
+                            <option value="30min">30 Minutes</option>
+                            <option value="hourly">Hourly</option>
+                            <option value="24h" selected>24 Hours</option>
+                            <option value="month">Month (30 days)</option>
+                            <option value="year">Year (12 months)</option>
+                        </select>
+                    </div>
+                </div>
+                <p style="margin:0 0 12px 0; color:#6b7280; font-size:0.95rem;">Data updated every 5 minutes • Last update: <span id="lastUpdate3"></span></p>
+                <div style="background:white; padding:16px; border-radius:12px; box-shadow: 0 6px 20px rgba(15,23,42,0.06);">
+                    <canvas id="waterLevelChart3" width="1200" height="420" aria-label="Sensor 3 water level trend chart"></canvas>
+                </div>
+            </div>
+            
+         
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🌊 FloodWatch</h3>
+                    <p>Protecting Barangay's through advanced flood monitoring and early warning systems. Your safety is our mission.</p>
+                    <p><strong>📍 Location:</strong> Barangay Sulipan, Barangay Paligui, Barangay San Vicente</p>
+                    <p><strong>📞 Emergency:</strong> 911</p>
+                </div>
+
+                <!--<div class="footer-section">
+                    <h3>🔗 Quick Links</h3>
+                    <ul>
+                        <li><a href="#">Dashboard</a></li>
+                        <li><a href="#">Flood Monitoring</a></li>
+                        <li><a href="#">Weather Updates</a></li>
+                        <li><a href="#">Emergency Contacts</a></li>
+                        <li><a href="#">Safety Guidelines</a></li>
+                    </ul>
+                </div> 
+                    -->
+                <div class="footer-section">
+                    <h3>📞 Contact Information</h3>
+                    <ul>
+                        <li>📧 MDRRMO APALIT</li>
+                        <li>📱 0998-180-9077</li>
+                        <li>📍 Municipal Hall Compound, Gonzales Ave., San Juan, Apalit, Pampanga </li>
+                        <li>📧PAMPANGA PROVINCIAL DISASTER RISK REDUCTION AND MANAGEMENT OFFICE</li>
+                        <li>📱(045) 435-3211, (045) 455-0278</li>
+                        <li>📍 Capitol Compound, Brgy. Santo Niño and PEO Compound, Brgy, Sindalan, City of San Fernando Pampanga</li>
+                        <li>⏰ 24/7 Monitoring</li>
+                        <li>🚨 Emergency Hotline: 911</li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>🛡️ Community Safety</h3>
+                    <p>FloodWatch ensures the safety and security of certain barangay's in Apalit Pampanga</p>
+                    <ul>
+                        <li>✓ 24/7 Water Level Monitoring</li>
+                       <!-- <li>✓ Weather Pattern Analysis</li>-->
+                       <!--<li>✓ Emergency Response Coordination</li>-->
+                        <li>✓ Community Alert Systems</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 FloodWatch - Barangay Protection System. All rights reserved. | Keeping our community safe, one alert at a time. 🌊💙</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase Authentication & Admin Check -->
+    <script type="module">
+        import { getAuth, onAuthStateChanged, getIdTokenResult } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+        import { app } from "/js/firebase-config.js";
+
+        const auth = getAuth(app);
+
+        // Firebase auth state listener with admin check for alerts link
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // Update user display name
+                const userDisplayName = document.getElementById('userDisplayName');
+                if (userDisplayName) {
+                    const displayName = user.displayName || user.email?.split('@')[0] || 'User';
+                    userDisplayName.innerHTML = `Welcome <br> ${displayName}`;
+                }
+
+                // User is signed in, check if they have admin role
+                getIdTokenResult(user).then(idTokenResult => {
+                    if (idTokenResult.claims.admin) {
+                        // User is admin, show admin dashboard link in navigation
+                        const adminDashboardLink = document.getElementById('admin-dashboard-link');
+                        if (adminDashboardLink) {
+                            adminDashboardLink.style.display = 'block';
+                        }
+                        // Also show alerts link for admins
+                        const adminAlertsLink = document.getElementById('admin-alerts-link');
+                        if (adminAlertsLink) {
+                            adminAlertsLink.style.display = 'block';
+                        }
+                    }
+                    // Note: We don't redirect non-admin users from monitoring page,
+                    // only hide the alerts link
+                }).catch(error => {
+                    console.error("Error checking admin role:", error);
+                });
+            } else {
+                // User is not signed in, show default text
+                const userDisplayName = document.getElementById('userDisplayName');
+                if (userDisplayName) {
+                    userDisplayName.innerHTML = 'Welcome <br> Guest';
+                }
+            }
+            // Note: We don't require authentication for monitoring page,
+            // it should be accessible to all users
+        });
+    </script>
+<script>
+        // Global logout function accessible to onclick handlers
+        window.logout = async function() {
+            try {
+                console.log('Logout function called');
+                
+                // Import Firebase auth
+                const { getAuth, signOut } = await import('https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js');
+                const { app } = await import('/js/firebase-config.js');
+                
+                const auth = getAuth(app);
+                console.log('Attempting to sign out...');
+                
+                await signOut(auth);
+                console.log('Sign out successful');
+                
+                // Clear any local storage or session data
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                // Force redirect to login page
+                window.location.replace('/auth/auth.html');
+                
+            } catch (error) {
+                console.error('Error signing out:', error);
+                alert('Error signing out: ' + error.message);
+                // Force redirect even if there's an error
+                window.location.replace('/auth/auth.html');
+            }
+        };
+        
+        // Also make it available as a regular function
+        async function logout() {
+            return window.logout();
+        }
+    </script>
+    <!-- Firebase config and real-time monitoring module -->
+    <script type="module" src="/js/firebase-config.js"></script>
+    <script type="module" src="/js/monitoring.js"></script>
+</body>
+</html>

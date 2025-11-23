@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "sensors": {
+      ".read": true,
+      ".write": true
+    },
+    "notifications": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.admin == true"
+    },
+    "feedback": {
+      ".read": "auth != null && auth.token.admin == true",
+      ".write": "auth != null"
+    }
+  }
+}

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FloodWatch - Map & Preparedness</title>
+    <link rel="stylesheet" href="./css/designer.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <img src="design/images/floodwatchlogo.png" alt="FloodWatch Logo" class="logo-image">
+                FloodWatch
+            </div>
+            <ul class="nav-menu">
+                <!--<li><a href="index.html" class="nav-link">🏠 Dashboard</a></li>
+                <li><a href="monitoring.html" class="nav-link">📊 Monitoring</a></li>
+                    <li id="admin-alerts-link" style="display: none;"><a href="alert.html" class="nav-link">🔔 Alerts</a></li> 
+                <li><a href="#" class="nav-link active">📍 Map</a></li>-->
+                <li class="profile-dropdown-container">
+                    <a href="#" class="nav-link profile-link-toggle">
+                        <img src="design/images/profile.png" alt="Profile" class="nav-profile-photo">
+                        <i class="fas fa-chevron-down profile-chevron"></i>
+                    </a>
+                    <div class="profile-dropdown-menu">
+                        <div class="dropdown-header">
+                            <img src="design/images/profile.png" alt="Profile" class="dropdown-profile-photo">
+                            <span id="userDisplayName">Welcome <br> User</span>
+                        </div>
+                            <a href="/index.html"><i class="fas fa-home icon"></i>Dashboard</a>
+                            <a href="/admin.html" id="admin-dashboard-link" style="display: none;"><i class="fas fa-user-shield icon"></i>Admin Dashboard</a>
+                            <a href="/feedback.html" id="feedback-admin-link" style="display: none;"><i class="fas fa-comments icon"></i>View Feedback</a>
+                           <!-- <a href="/alert.html" id="alerts-link" style="display: none;"><i class="fas fa-bell icon"></i>Alerts</a>-->
+                            <a href="/map.html"><i class="fas fa-map icon"></i>Map</a>
+                            <a href="/monitoring.html"><i class="fas fa-chart-line icon"></i>Monitoring</a>
+                        <a href="/profile.html"><i class="fas fa-user-edit icon"></i>Edit Profile</a>
+                       <!-- <a href="#"><i class="fas fa-cog icon"></i>Settings</a> 
+                        <a href="#"><i class="fas fa-user-circle icon"></i>Manage Account</a>-->
+                        <hr>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt icon"></i>Logout</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="header-section">
+            <h1>📍 Barangay Sulipan, Barangay Paligui, Barangay San Vicente Map</h1>
+            <p>Monitor real-time sensor data</p>
+        </section>
+
+        <div class="map-section">
+            <h2>🗺️ Live Flood Monitoring Maps</h2>
+            <p style="color: #4b5563; margin-bottom: 1.5rem;">View flood monitoring maps for three barangays side-by-side. Click any map to interact and zoom.</p>
+
+            <div class="map-grid">
+                <div class="map-card" id="map-card-sensor1">
+                    <h3>📍 Sensor 1 - Barangay Sulipan</h3>
+                    <div class="map-container">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d30839.847467627133!2d120.72001214728454!3d14.938155589185548!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x339657aaf8ed4713%3A0xc5f1733c443306ba!2sSulipan%2C%20Apalit%2C%20Pampanga!5e0!3m2!1sen!2sph!4v1759767980702!5m2!1sen!2sph" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <div class="map-legend">
+                            <div class="legend-title">Sensor 1 Status</div>
+                            <div class="legend-item"><div class="legend-color active"></div><span class="legend-text">Safe</span></div>
+                            <div class="legend-item"><div class="legend-color warning"></div><span class="legend-text">Warning</span></div>
+                            <div class="legend-item"><div class="legend-color critical"></div><span class="legend-text">Danger</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="map-card" id="map-card-sensor2">
+                    <h3>📍 Sensor 2 - Barangay Paligui</h3>
+                    <div class="map-container">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15417.64052057078!2d120.72793611284196!3d14.9699215531235!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x339657d13404fe25%3A0x346c97053d09e31c!2sPaligui%2C%20Apalit%2C%20Pampanga!5e0!3m2!1sen!2sph!4v1759925190931!5m2!1sen!2sph" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <div class="map-legend">
+                            <div class="legend-title">Sensor 2 Status</div>
+                            <div class="legend-item"><div class="legend-color active"></div><span class="legend-text">Safe</span></div>
+                            <div class="legend-item"><div class="legend-color warning"></div><span class="legend-text">Warning</span></div>
+                            <div class="legend-item"><div class="legend-color critical"></div><span class="legend-text">Danger</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="map-card" id="map-card-sensor3">
+                    <h3>📍 Sensor 3 - Barangay San Vicente</h3>
+                    <div class="map-container">
+                        <iframe src="https://www.google.com/maps?q=San%20Vicente%20Apalit%20Pampanga&z=15&output=embed" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <div class="map-legend">
+                            <div class="legend-title">Sensor 3 Status</div>
+                            <div class="legend-item"><div class="legend-color active"></div><span class="legend-text">Safe</span></div>
+                            <div class="legend-item"><div class="legend-color warning"></div><span class="legend-text">Warning</span></div>
+                            <div class="legend-item"><div class="legend-color critical"></div><span class="legend-text">Danger</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="panel">
+                    <h3 class="panel-header">Sensor Status Overview</h3>
+                    <div class="sensor-status-grid">
+                        <div class="status-card standby" id="status-card-sensor1" data-sensor-id="1">
+                            <div class="status-icon" id="status-icon-sensor1"><i class="fas fa-clock"></i></div>
+                            <div class="status-title">Barangay Sulipan</div>
+                            <div class="status-subtitle" id="status-subtitle-sensor1">Connecting...</div>
+                        </div>
+                        <div class="status-card standby" id="status-card-sensor2" data-sensor-id="2">
+                            <div class="status-icon" id="status-icon-sensor2"><i class="fas fa-clock"></i></div>
+                            <div class="status-title">Barangay Paligui</div>
+                            <div class="status-subtitle" id="status-subtitle-sensor2">Connecting...</div>
+                        </div>
+                        <div class="status-card standby" id="status-card-sensor3" data-sensor-id="3">
+                            <div class="status-icon" id="status-icon-sensor3"><i class="fas fa-clock"></i></div>
+                            <div class="status-title">Barangay San Vicente</div>
+                            <div class="status-subtitle" id="status-subtitle-sensor3">Connecting...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>🌊 FloodWatch</h3>
+                    <p>Protecting Barangay's through advanced flood monitoring and early warning systems. Your safety is our mission.</p>
+                    <p><strong>📍 Location:</strong> Barangay Sulipan, Barangay Paligui, Barangay San Vicente</p>
+                    <p><strong>📞 Emergency:</strong> 911</p>
+                </div>
+
+                <!--<div class="footer-section">
+                    <h3>🔗 Quick Links</h3>
+                    <ul>
+                        <li><a href="#">Dashboard</a></li>
+                        <li><a href="#">Flood Monitoring</a></li>
+                        <li><a href="#">Weather Updates</a></li>
+                        <li><a href="#">Emergency Contacts</a></li>
+                        <li><a href="#">Safety Guidelines</a></li>
+                    </ul>
+                </div> 
+                    -->
+                <div class="footer-section">
+                    <h3>📞 Contact Information</h3>
+                    <ul>
+                        <li>📧 MDRRMO APALIT</li>
+                        <li>📱 0998-180-9077</li>
+                        <li>📍 Municipal Hall Compound, Gonzales Ave., San Juan, Apalit, Pampanga </li>
+                        <li>📧PAMPANGA PROVINCIAL DISASTER RISK REDUCTION AND MANAGEMENT OFFICE</li>
+                        <li>📱(045) 435-3211, (045) 455-0278</li>
+                        <li>📍 Capitol Compound, Brgy. Santo Niño and PEO Compound, Brgy, Sindalan, City of San Fernando Pampanga</li>
+                        <li>⏰ 24/7 Monitoring</li>
+                        <li>🚨 Emergency Hotline: 911</li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>🛡️ Community Safety</h3>
+                    <p>FloodWatch ensures the safety and security of certain barangay's in Apalit Pampanga</p>
+                    <ul>
+                        <li>✓ 24/7 Water Level Monitoring</li>
+                       <!-- <li>✓ Weather Pattern Analysis</li>-->
+                       <!--<li>✓ Emergency Response Coordination</li>-->
+                        <li>✓ Community Alert Systems</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 FloodWatch - Barangay Protection System. All rights reserved. | Keeping our community safe, one alert at a time. 🌊💙</p>
+            </div>
+        </div>
+    </footer>
+
+        <!-- Firebase Authentication & Admin Check -->
+        <script type="module">
+            import { getAuth, onAuthStateChanged, getIdTokenResult } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+            import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+            import { app } from "/js/firebase-config.js";
+
+            const auth = getAuth(app);
+            
+            // Use the same database URL as index.html for sensor data
+            const SENSOR_DB_URL = 'https://floodguardv3-default-rtdb.firebaseio.com';
+            const realtimedb = getDatabase(app, SENSOR_DB_URL);
+
+            // Function to update sensor status cards and map borders
+            function updateSensorStatusCard(sensorId, sensorData) {
+                const statusCard = document.getElementById(`status-card-${sensorId}`);
+                const statusIcon = document.getElementById(`status-icon-${sensorId}`);
+                const statusSubtitle = document.getElementById(`status-subtitle-${sensorId}`);
+                const mapCard = document.getElementById(`map-card-${sensorId}`);
+                
+                if (!statusCard || !statusIcon || !statusSubtitle || !mapCard || !sensorData) return;
+
+                // Remove all status classes from status card
+                statusCard.classList.remove('standby', 'safe', 'warning', 'critical', 'danger');
+                
+                // Remove all border classes from map card
+                mapCard.classList.remove('map-border-standby', 'map-border-safe', 'map-border-warning', 'map-border-critical', 'map-border-danger');
+                
+                // Determine status and apply appropriate styling
+                const status = sensorData.status ? sensorData.status.toLowerCase() : 'standby';
+                const waterLevel = sensorData.water_level || '--';
+                const waterLevelFt = waterLevel !== '--' ? (waterLevel / 30.48).toFixed(2) : '--';
+                
+                switch(status) {
+                    case 'safe':
+                        statusCard.classList.add('active');
+                        statusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                        statusSubtitle.textContent = `Water Level: ${waterLevelFt} ft (Safe)`;
+                        mapCard.classList.add('map-border-safe');
+                        break;
+                    case 'warning':
+                        statusCard.classList.add('warning');
+                        statusIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                        statusSubtitle.textContent = `Water Level: ${waterLevelFt} ft (Warning)`;
+                        mapCard.classList.add('map-border-warning');
+                        break;
+                    case 'critical':
+                        statusCard.classList.add('warning');
+                        statusIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                        statusSubtitle.textContent = `Water Level: ${waterLevelFt} ft (Critical)`;
+                        mapCard.classList.add('map-border-critical');
+                        break;
+                    case 'danger':
+                        statusCard.classList.add('offline');
+                        statusIcon.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
+                        statusSubtitle.textContent = `Water Level: ${waterLevelFt} ft (DANGER!)`;
+                        mapCard.classList.add('map-border-danger');
+                        break;
+                    default:
+                        statusCard.classList.add('standby');
+                        statusIcon.innerHTML = '<i class="fas fa-clock"></i>';
+                        statusSubtitle.textContent = 'Standby';
+                        mapCard.classList.add('map-border-standby');
+                }
+                
+                console.log(`[Map] Updated ${sensorId}: ${status} - ${waterLevel}cm`);
+            }
+
+            // Real-time sensor listeners
+            const sensor1Ref = ref(realtimedb, 'sensors/sensor1');
+            onValue(sensor1Ref, (snapshot) => {
+                const sensorData = snapshot.val();
+                console.log('[Map] Sensor1 data:', sensorData);
+                updateSensorStatusCard('sensor1', sensorData);
+            });
+
+            const sensor2Ref = ref(realtimedb, 'sensors/sensor2');
+            onValue(sensor2Ref, (snapshot) => {
+                const sensorData = snapshot.val();
+                console.log('[Map] Sensor2 data:', sensorData);
+                updateSensorStatusCard('sensor2', sensorData);
+            });
+
+            const sensor3Ref = ref(realtimedb, 'sensors/sensor3');
+            onValue(sensor3Ref, (snapshot) => {
+                const sensorData = snapshot.val();
+                console.log('[Map] Sensor3 data:', sensorData);
+                updateSensorStatusCard('sensor3', sensorData);
+            });
+
+            // Firebase auth state listener with admin check for alerts link
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    // Update user display name
+                    const userDisplayName = document.getElementById('userDisplayName');
+                    if (userDisplayName) {
+                        const displayName = user.displayName || user.email?.split('@')[0] || 'User';
+                        userDisplayName.innerHTML = `Welcome <br> ${displayName}`;
+                    }
+
+                    // User is signed in, check if they have admin role
+                    getIdTokenResult(user).then(idTokenResult => {
+                        if (idTokenResult.claims.admin) {
+                            // User is admin, show admin dashboard link in navigation
+                            const adminDashboardLink = document.getElementById('admin-dashboard-link');
+                            if (adminDashboardLink) {
+                                adminDashboardLink.style.display = 'block';
+                            }
+                        }
+                    }).catch(error => {
+                        console.error("Error checking admin role:", error);
+                    });
+                } else {
+                    // User is not signed in, show default text
+                    const userDisplayName = document.getElementById('userDisplayName');
+                    if (userDisplayName) {
+                        userDisplayName.innerHTML = 'Welcome <br> Guest';
+                    }
+                }
+            });
+        </script>
+
+    <!-- Global logout function -->
+    <script>
+        // Global logout function accessible to onclick handlers
+        window.logout = async function() {
+            try {
+                console.log('Logout function called');
+                
+                // Import Firebase auth
+                const { getAuth, signOut } = await import('https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js');
+                const { app } = await import('/js/firebase-config.js');
+                
+                const auth = getAuth(app);
+                console.log('Attempting to sign out...');
+                
+                await signOut(auth);
+                console.log('Sign out successful');
+                
+                // Clear any local storage or session data
+                localStorage.clear();
+                sessionStorage.clear();
+                
+                // Force redirect to login page
+                window.location.replace('/auth/auth.html');
+                
+            } catch (error) {
+                console.error('Error signing out:', error);
+                alert('Error signing out: ' + error.message);
+                // Force redirect even if there's an error
+                window.location.replace('/auth/auth.html');
+            }
+        };
+        
+        // Also make it available as a regular function
+        async function logout() {
+            return window.logout();
+        }
+    </script>
+
+    <script src="./js/map.js"></script>
+
+</body>
+</html>
